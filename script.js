@@ -19,9 +19,9 @@ document.addEventListener('DOMContentLoaded', () => {
     let photoCount = 4;
     const COUNTDOWN_SECONDS = 3;
     const STRIP_WIDTH = 300;
-    const PHOTO_HEIGHT = 225;
+    const PHOTO_HEIGHT = 300;
     const PADDING = 25;
-    const BOTTOM_LABEL_HEIGHT = 80;
+    const BOTTOM_LABEL_HEIGHT = 100;
 
     navigator.mediaDevices.getUserMedia({ video: true })
         .then(stream => {
@@ -142,20 +142,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function generateStrip() {
-        const currentStripHeight = PADDING + (photoCount * (PHOTO_HEIGHT + PADDING)) + BOTTOM_LABEL_HEIGHT;
-
-        canvas.width = STRIP_WIDTH;
-        canvas.height = currentStripHeight;
-
-        ctx.fillStyle = '#111';
-        ctx.fillRect(0, 0, STRIP_WIDTH, currentStripHeight);
-
-        if (currentFrame === 'cheetah') {
-            ctx.fillStyle = '#0f0a00';
-            ctx.fillRect(0, 0, STRIP_WIDTH, currentStripHeight);
-        }
-
-        let yPos = PADDING;
         const imgPromises = photos.map(src => {
             return new Promise(resolve => {
                 const img = new Image();
@@ -165,18 +151,31 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         Promise.all(imgPromises).then(images => {
-            images.forEach(img => {
-                const sSize = Math.min(img.width, img.height);
-                const sx = (img.width - sSize) / 2;
-                const sy = (img.height - sSize) / 2;
+            const destWidth = STRIP_WIDTH - (PADDING * 2);
+            const photoHeights = images.map(img => Math.round(destWidth * img.height / img.width));
+            const currentStripHeight = PADDING + photoHeights.reduce((sum, height) => sum + height + PADDING, 0) + BOTTOM_LABEL_HEIGHT;
 
-                ctx.drawImage(img, sx, sy, sSize, sSize, PADDING, yPos, STRIP_WIDTH - (PADDING * 2), PHOTO_HEIGHT);
+            canvas.width = STRIP_WIDTH;
+            canvas.height = currentStripHeight;
+
+            ctx.fillStyle = '#111';
+            ctx.fillRect(0, 0, STRIP_WIDTH, currentStripHeight);
+
+            if (currentFrame === 'cheetah') {
+                ctx.fillStyle = '#0f0a00';
+                ctx.fillRect(0, 0, STRIP_WIDTH, currentStripHeight);
+            }
+
+            let yPos = PADDING;
+            images.forEach((img, index) => {
+                const destHeight = photoHeights[index];
+                ctx.drawImage(img, 0, 0, img.width, img.height, PADDING, yPos, destWidth, destHeight);
 
                 ctx.strokeStyle = '#d4af37';
                 ctx.lineWidth = 1;
-                ctx.strokeRect(PADDING, yPos, STRIP_WIDTH - (PADDING * 2), PHOTO_HEIGHT);
+                ctx.strokeRect(PADDING, yPos, destWidth, destHeight);
 
-                yPos += PHOTO_HEIGHT + PADDING;
+                yPos += destHeight + PADDING;
             });
 
             drawFooter(ctx, currentStripHeight);
@@ -202,16 +201,16 @@ document.addEventListener('DOMContentLoaded', () => {
         if (currentFrame === 'cheetah') {
             ctx.fillStyle = '#d4af37';
             ctx.font = '30px "Great Vibes"';
-            ctx.fillText('Cherie', STRIP_WIDTH / 2, footerCenter + 5);
+            ctx.fillText('Yakap by Rei', STRIP_WIDTH / 2, footerCenter + 5);
         } else if (currentFrame === 'disco') {
             ctx.fillStyle = '#ff007f';
             ctx.font = '24px "Montserrat"';
             ctx.font = 'bold 24px "Montserrat"';
-            ctx.fillText('Amore', STRIP_WIDTH / 2, footerCenter + 8);
+            ctx.fillText('Marahuyo by Rei', STRIP_WIDTH / 2, footerCenter + 8);
         } else {
             ctx.fillStyle = '#fff';
             ctx.font = '32px "Great Vibes"';
-            ctx.fillText('Mahal', STRIP_WIDTH / 2, footerCenter + 5);
+            ctx.fillText('Mahal by Rei', STRIP_WIDTH / 2, footerCenter + 5);
         }
 
         ctx.font = '10px "Montserrat"';

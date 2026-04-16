@@ -221,8 +221,9 @@ video {
 }
 
 .output-zone {
-    width: 200px;
-    height: 500px;
+    width: 340px;
+    min-width: 340px;
+    height: auto;
     position: relative;
     perspective: 1000px;
 }
@@ -244,6 +245,7 @@ video {
 
 #finalStrip {
     width: 100%;
+    height: auto;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
     border: 1px solid #222;
 }
